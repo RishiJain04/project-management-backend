@@ -18,9 +18,14 @@ app.use(
   }),
 );
 
+//import routes
+
+import authRouter from "./routes/auth.routes.js"
+
 import healthCheckRouter from "./routes/healthcheck.routes.js";
 
 app.use("/api/v1/healthcheck", healthCheckRouter);
+app.use("/api/v1/auth", authRouter);
 
 app.get("/", (req, res) => {
   res.send("Hello from basecampy");

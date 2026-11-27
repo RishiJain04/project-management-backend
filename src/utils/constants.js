@@ -12,4 +12,4 @@ export const TaskStatusEnum = {
   DONE: "done",
 };
 
-export const AvailableStatues = Object.values(TaskStatusEnum);
+export const AvailableTaskStatues = Object.values(TaskStatusEnum);

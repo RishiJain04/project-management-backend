@@ -193,7 +193,7 @@ const updateTask = asyncHandler(async (req, res) => {
       $set: updateFields,
     },
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     },
   );
@@ -241,7 +241,7 @@ const updateSubTask = asyncHandler(async (req, res) => {
       },
     },
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     },
   );

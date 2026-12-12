@@ -108,7 +108,7 @@ const updateProject = asyncHandler(async (req, res) => {
       name,
       description,
     },
-    { new: true },
+    { returnDocument: "after" },
   );
 
   if (!project) {
@@ -155,7 +155,7 @@ const addMembersToTheProject = asyncHandler(async (req, res) => {
       },
     },
     {
-      new: true,
+      returnDocument: "after",
       upsert: true,
       runValidators: true,
     },
@@ -189,7 +189,7 @@ const updateMemberRole = asyncHandler(async (req, res) => {
       role: newRole,
     },
     {
-      new: true,
+      returnDocument: "after",
     },
   );
 

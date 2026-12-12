@@ -1,5 +1,19 @@
-import { body } from "express-validator";
+import { body, param } from "express-validator";
 import { AvailableUserRole } from "../utils/constants.js";
+import { ProjectMember } from "../models/projectmember.models.js";
+
+const isProjectMember = async (userId, projectId) => {
+  const member = await ProjectMember.findOne({
+    user: userId,
+    project: projectId,
+  });
+
+  if (!member) {
+    throw new Error("User is not a member of this project");
+  }
+
+  return true;
+};
 
 const userRegisterValidator = () => {
   return [
@@ -79,6 +93,125 @@ const addMemberToProjectValidator = () => {
   ];
 };
 
+const createTaskValidator = () => {
+  return [
+    body("title").trim().notEmpty().withMessage("Title is required"),
+    body("description").optional(),
+    body("assignedTo")
+      .optional()
+      .isMongoId()
+      .withMessage("Invalid assigned user ID")
+      .bail()
+      .custom(async (assignedTo, { req }) => {
+        const { projectId } = req.params;
+
+        const isMember = await ProjectMember.findOne({
+          user: assignedTo,
+          project: projectId,
+        });
+
+        if (!isMember) {
+          throw new Error("Assigned user is not a member of this project");
+        }
+
+        return true;
+      }),
+    body("status").notEmpty().withMessage("Status is required"),
+    param("projectId").isMongoId().withMessage("Invalid project ID"),
+  ];
+};
+
+const getTasksValidator = () => [
+  param("projectId").isMongoId().withMessage("Invalid project ID"),
+];
+
+const getTaskByIdValidator = () => [
+  param("taskId").isMongoId().withMessage("Invalid task ID"),
+];
+
+const deleteTaskValidator = () => [
+  param("projectId").isMongoId().withMessage("Invalid project ID"),
+
+  param("taskId").isMongoId().withMessage("Invalid task ID"),
+];
+
+const updateTaskValidator = () => [
+  param("projectId").isMongoId().withMessage("Invalid project ID"),
+
+  param("taskId").isMongoId().withMessage("Invalid task ID"),
+
+  body("newTitle")
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage("Title cannot be empty"),
+
+  body("newDescription")
+    .optional()
+    .isString()
+    .withMessage("Description must be a string"),
+
+  body("newAssignedTo")
+    .optional()
+    .isMongoId()
+    .withMessage("Invalid assigned user ID")
+    .bail()
+    .custom((userId, { req }) => isProjectMember(userId, req.params.projectId)),
+
+  body("newStatus")
+    .optional()
+    .isIn(["TODO", "IN_PROGRESS", "DONE"])
+    .withMessage("Invalid task status"),
+
+  body().custom((_, { req }) => {
+    const fields = ["newTitle", "newDescription", "newAssignedTo", "newStatus"];
+
+    const hasUpdate = fields.some((field) => req.body[field] !== undefined);
+
+    if (!hasUpdate) {
+      throw new Error("At least one field is required for update");
+    }
+
+    return true;
+  }),
+];
+
+const createSubTaskValidator = () => [
+  param("taskId").isMongoId().withMessage("Invalid task ID"),
+
+  body("title").trim().notEmpty().withMessage("Subtask title is required"),
+];
+
+const updateSubTaskValidator = () => [
+  param("subTaskId").isMongoId().withMessage("Invalid subtask ID"),
+
+  body("newTitle")
+    .optional()
+    .trim()
+    .notEmpty()
+    .withMessage("Subtask title cannot be empty"),
+
+  body("isCompleted")
+    .optional()
+    .isBoolean()
+    .withMessage("isCompleted must be a boolean"),
+
+  body().custom((_, { req }) => {
+    const hasUpdate =
+      req.body.newTitle !== undefined || req.body.isCompleted !== undefined;
+
+    if (!hasUpdate) {
+      throw new Error("At least one field is required for update");
+    }
+
+    return true;
+  }),
+];
+
+const deleteSubTaskValidator = () => [
+  param("subTaskId").isMongoId().withMessage("Invalid subtask ID"),
+];
+
 export {
   userRegisterValidator,
   userLoginValidator,
@@ -87,4 +220,12 @@ export {
   userResetForgotPasswordValidator,
   createProjectValidator,
   addMemberToProjectValidator,
+  createTaskValidator,
+  getTasksValidator,
+  getTaskByIdValidator,
+  deleteTaskValidator,
+  updateTaskValidator,
+  createSubTaskValidator,
+  updateSubTaskValidator,
+  deleteSubTaskValidator,
 };

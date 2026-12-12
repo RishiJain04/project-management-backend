@@ -212,6 +212,41 @@ const deleteSubTaskValidator = () => [
   param("subTaskId").isMongoId().withMessage("Invalid subtask ID"),
 ];
 
+const createNoteValidator = () => [
+  param("projectId").isMongoId().withMessage("Invalid project ID"),
+  body("content")
+    .isString()
+    .withMessage("Content should be string")
+    .trim()
+    .notEmpty()
+    .withMessage("Content is required"),
+];
+
+const getNotesValidator = () => [
+  param("projectId").isMongoId().withMessage("Invalid project ID"),
+];
+
+const getNoteByIdValidator = () => [
+  param("projectId").isMongoId().withMessage("Invalid project ID"),
+  param("noteId").isMongoId().withMessage("Invalid note ID"),
+];
+
+const deleteNoteValidator = () => [
+  param("projectId").isMongoId().withMessage("Invalid project ID"),
+  param("noteId").isMongoId().withMessage("Invalid note ID"),
+];
+
+const updateNoteValidator = () => [
+  param("projectId").isMongoId().withMessage("Invalid project ID"),
+  param("noteId").isMongoId().withMessage("Invalid note ID"),
+  body("newContent")
+    .isString()
+    .withMessage("New Content should be string")
+    .trim()
+    .notEmpty()
+    .withMessage("New Content is required"),
+];
+
 export {
   userRegisterValidator,
   userLoginValidator,
@@ -228,4 +263,9 @@ export {
   createSubTaskValidator,
   updateSubTaskValidator,
   deleteSubTaskValidator,
+  createNoteValidator,
+  getNotesValidator,
+  getNoteByIdValidator,
+  updateNoteValidator,
+  deleteNoteValidator,
 };

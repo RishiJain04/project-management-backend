@@ -7,6 +7,8 @@ import { asyncHandler } from "../utils/async-handler.js";
 import { Project } from "../models/project.models.js";
 import mongoose from "mongoose";
 import { AvailableUserRole, UserRolesEnum } from "../utils/constants.js";
+import fs from "fs/promises";
+import path from "path";
 
 const getTasks = asyncHandler(async (req, res) => {
   const { projectId } = req.params;
@@ -119,7 +121,7 @@ const createTask = asyncHandler(async (req, res) => {
 
   const attachments = files.map((file) => {
     return {
-      url: `${process.env.SERVER_URL}/images/${file.originalname}`,
+      url: `${process.env.SERVER_URL}/images/${file.filename}`,
       mimetype: file.mimetype,
       size: file.size,
     };
@@ -144,7 +146,8 @@ const createTask = asyncHandler(async (req, res) => {
 
 const deleteTask = asyncHandler(async (req, res) => {
   const { taskId, projectId } = req.params;
-  const task = await Task.findOneAndDelete({
+
+  const task = await Task.findOne({
     _id: taskId,
     project: projectId,
   });
@@ -152,6 +155,31 @@ const deleteTask = asyncHandler(async (req, res) => {
   if (!task) {
     throw new ApiError(404, "Task not found");
   }
+
+  // Delete all attachment files from local storage
+  for (const attachment of task.attachments) {
+    const filename = path.basename(
+      decodeURIComponent(new URL(attachment.url).pathname)
+    );
+
+    const filePath = path.join(
+      process.cwd(),
+      "public",
+      "images",
+      filename
+    );
+
+    try {
+      await fs.unlink(filePath);
+    } catch (error) {
+      if (error.code !== "ENOENT") {
+        throw error;
+      }
+    }
+  }
+
+  // Delete task from MongoDB
+  await task.deleteOne();
 
   return res
     .status(200)

@@ -1,6 +1,7 @@
 import { body, param } from "express-validator";
 import { AvailableUserRole } from "../utils/constants.js";
 import { ProjectMember } from "../models/projectmember.models.js";
+import { AvailableTaskStatuses } from "../utils/constants.js";
 
 const isProjectMember = async (userId, projectId) => {
   const member = await ProjectMember.findOne({
@@ -116,7 +117,10 @@ const createTaskValidator = () => {
 
         return true;
       }),
-    body("status").notEmpty().withMessage("Status is required"),
+    body("status")
+      .optional()
+      .isIn(AvailableTaskStatuses)
+      .withMessage("Invalid task status"),
     param("projectId").isMongoId().withMessage("Invalid project ID"),
   ];
 };

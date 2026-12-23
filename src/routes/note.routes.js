@@ -12,7 +12,6 @@ import {
   getNoteByIdValidator,
   updateNoteValidator,
   deleteNoteValidator,
-  updateTaskValidator,
 } from "../validators/index.js";
 import { validate } from "../middlewares/validator.middleware.js";
 import {
